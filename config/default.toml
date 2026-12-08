@@ -1,0 +1,5 @@
+[snapcite]
+snapshot = "examples/development-snapshot.json"
+repo = "."
+out_dir = "build/citations"
+pdf = true

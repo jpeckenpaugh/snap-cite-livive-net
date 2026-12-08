@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --frozen
+      - run: uv run pytest -v
+      - name: Replay staging bundles (development exit 1 expected)
+        shell: bash
+        run: |
+          for bundle in staging/citations/*; do
+            trust=$(uv run python -c 'import json,sys; print(json.load(open(sys.argv[1]))["touchstone"])' "$bundle/manifest.json")
+            set +e
+            uv run python -m snapcite replay "$bundle" --trust "$trust"
+            result=$?
+            set -e
+            test "$result" = 1
+          done

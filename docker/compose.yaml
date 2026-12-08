@@ -1,0 +1,10 @@
+services:
+  snap-cite:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    volumes:
+      - ../staging:/app/staging:ro
+      - ../examples:/app/examples:ro
+      - ../build:/app/build
+    command: ["replay", "staging/citations", "--help"]
